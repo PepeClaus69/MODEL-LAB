@@ -44,3 +44,22 @@ jobs:
           python -c "import json; r=json.load(open('tuning-report.json')); assert r['methodology']['test_set_used_for_selection'] is False; assert 'metrics' in r['final_test']"
           python -c "import json; p=json.load(open('predictions.json')); assert len(p) == 2 and all('probabilities' in x for x in p)"
           model-lab history --registry /tmp/model-lab-ci.sqlite3 --limit 5
+  package:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Build source and wheel distributions
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+          python -m twine check dist/*
+      - name: Store distribution artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: model-lab-distributions
+          path: dist/*
+          if-no-files-found: error
