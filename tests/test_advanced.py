@@ -4,6 +4,8 @@ from pathlib import Path
 from model_lab.registry import ExperimentRegistry
 from model_lab.statistics import summarize
 from model_lab.suite import run_suite
+from model_lab.neural import MLPClassifier
+from model_lab.experiment import run_experiment
 
 ROWS=[
 {"text":"bright sunny happy day","label":"positive"},{"text":"wonderful joyful bright","label":"positive"},{"text":"excellent happy sunshine","label":"positive"},{"text":"great lovely cheerful","label":"positive"},
@@ -20,13 +22,15 @@ class SuiteTests(unittest.TestCase):
         self.assertEqual(report["aggregate"]["multinomial_nb"]["accuracy"]["n"],3)
     def test_duplicate_seeds_rejected(self):
         with self.assertRaises(ValueError): run_suite(ROWS,seeds=(1,1))
+    def test_neural_model_is_reproducible_and_normalized(self):
+        a=run_experiment(ROWS,models=("mlp_classifier",),seed=5)
+        b=run_experiment(ROWS,models=("mlp_classifier",),seed=5)
+        self.assertEqual(a["results"],b["results"])
+        self.assertIn("ece",a["results"]["mlp_classifier"])
 class RegistryTests(unittest.TestCase):
     def test_round_trip_and_deduplication(self):
         with tempfile.TemporaryDirectory() as d:
-            reg=ExperimentRegistry(Path(d)/"runs.sqlite3")
-            report={"dataset_sha256":"abc","metric":.9}
+            reg=ExperimentRegistry(Path(d)/"runs.sqlite3"); report={"dataset_sha256":"abc","metric":.9}
             run_id=reg.save(report)
-            self.assertEqual(reg.save(report),run_id)
-            self.assertEqual(reg.get(run_id),report)
-            self.assertEqual(len(reg.list()),1)
+            self.assertEqual(reg.save(report),run_id); self.assertEqual(reg.get(run_id),report); self.assertEqual(len(reg.list()),1)
 if __name__=="__main__": unittest.main()
