@@ -11,6 +11,7 @@ No hosted AI account, API key, telemetry, model downloads, or third-party runtim
 - Training-only unigram/bigram TF-IDF preprocessing.
 - Multinomial Naive Bayes, multiclass logistic regression, and a one-hidden-layer ReLU MLP trained with mini-batch Adam.
 - Accuracy, macro-F1, log loss, Brier score, expected calibration error, Matthews correlation, per-class metrics and confusion matrices.
+- Error slicing by text length and transparent feature-contribution explanations for logistic regression.
 - Multi-seed experiment suites with mean, standard deviation and deterministic bootstrap intervals.
 - Local SQLite experiment registry with history and run retrieval.
 - JSON reports, CLI, automated tests and CI across Python 3.10–3.13.
