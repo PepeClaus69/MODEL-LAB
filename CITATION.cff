@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use MODEL-LAB in research or teaching, please cite this software."
+title: "MODEL-LAB: A Local-First Reproducible Machine-Learning Research Workbench"
+version: 0.2.0
+authors:
+  - name: PepeClaus
+repository-code: "https://github.com/PepeClaus69/MODEL-LAB"
+license: MIT
