@@ -27,6 +27,8 @@ class TfidfVectorizer:
         terms = [term for term, count in df.items() if count >= self.min_df]
         terms.sort(key=lambda term: (-df[term], term))
         terms = terms[:self.max_features]
+        if not terms:
+            raise ValueError("No usable word features were found in the training text")
         self.vocabulary = {term: index for index, term in enumerate(terms)}
         n_docs = len(documents)
         self.idf = [math.log((1 + n_docs) / (1 + df[term])) + 1.0 for term in terms]
