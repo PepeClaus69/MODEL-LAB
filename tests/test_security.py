@@ -1,5 +1,4 @@
 import json
-import math
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,7 +7,9 @@ from model_lab.artifacts import load_artifact, save_artifact
 from model_lab.data import load_jsonl
 from model_lab.features import TfidfVectorizer
 from model_lab.metrics import evaluate
-from model_lab.models import build_model, LogisticRegression\nfrom model_lab.neural import MLPClassifier\nfrom model_lab.statistics import summarize
+from model_lab.models import build_model, LogisticRegression
+from model_lab.neural import MLPClassifier
+from model_lab.statistics import summarize
 
 ROWS = [
     {"text": "sunny bright happy", "label": "positive"},
@@ -100,6 +101,20 @@ class InputValidationTests(unittest.TestCase):
     def test_empty_feature_vocabulary_rejected(self):
         with self.assertRaisesRegex(ValueError, "No usable word features"):
             TfidfVectorizer().fit(["!!!", "???"])
+
+    def test_non_finite_statistics_rejected(self):
+        with self.assertRaisesRegex(ValueError, "finite"):
+            summarize([0.5, float("nan")])
+
+    def test_unbounded_model_parameters_rejected(self):
+        with self.assertRaisesRegex(ValueError, "epochs"):
+            LogisticRegression(epochs=100001)
+        with self.assertRaisesRegex(ValueError, "hidden_units"):
+            MLPClassifier(hidden_units=513)
+
+    def test_non_finite_model_parameters_rejected(self):
+        with self.assertRaisesRegex(ValueError, "learning_rate"):
+            LogisticRegression(learning_rate=float("nan"))
 
 
 if __name__ == "__main__":
