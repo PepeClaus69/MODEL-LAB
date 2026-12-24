@@ -52,7 +52,7 @@ class ExperimentTests(unittest.TestCase):
         a["experiment"].pop("created_at")
         b["experiment"].pop("created_at")
         self.assertEqual(a, b)
-        self.assertEqual(set(a["results"]), {"multinomial_nb","logistic_regression"})
+        self.assertEqual(set(a["results"]), {"multinomial_nb","logistic_regression","mlp_classifier"})
     def test_unknown_model_rejected(self):
         with self.assertRaises(ValueError):
             run_experiment(ROWS, models=("imaginary",))
