@@ -9,7 +9,8 @@ from model_lab.experiment import run_experiment
 from model_lab.tuning import tune_and_evaluate
 from model_lab.diagnostics import analyze_predictions, explain_linear_prediction
 from model_lab.features import TfidfVectorizer
-from model_lab.models import LogisticRegression
+from model_lab.models import LogisticRegression,build_model
+from model_lab.artifacts import save_artifact,load_artifact,predict_texts
 
 ROWS=[
 {"text":"bright sunny happy day","label":"positive"},{"text":"wonderful joyful bright","label":"positive"},{"text":"excellent happy sunshine","label":"positive"},{"text":"great lovely cheerful","label":"positive"},
@@ -42,6 +43,17 @@ class SuiteTests(unittest.TestCase):
     def test_experiment_includes_diagnostics(self):
         report=run_experiment(ROWS,models=("logistic_regression",),seed=4)
         self.assertIn("diagnostics",report); self.assertIn("feature_explanations",report["diagnostics"]["logistic_regression"])
+    def test_model_artifact_round_trip_for_all_estimators(self):
+        texts=[r["text"] for r in ROWS]; labels=[r["label"] for r in ROWS]
+        vectorizer=TfidfVectorizer().fit(texts); vectors=vectorizer.transform(texts)
+        for name in ("multinomial_nb","logistic_regression","mlp_classifier"):
+            with self.subTest(model=name), tempfile.TemporaryDirectory() as d:
+                model=build_model(name,seed=13).fit(vectors,labels); path=Path(d)/"model.json"
+                save_artifact(path,name,vectorizer,model); restored_vectorizer,restored,restored_name=load_artifact(path)
+                self.assertEqual(restored_name,name)
+                before=model.predict_proba(vectors[:2]); after=restored.predict_proba(restored_vectorizer.transform(texts[:2]))
+                self.assertEqual(before,after)
+                self.assertEqual(len(predict_texts(path,texts[:2])),2)
     def test_neural_model_is_reproducible_and_normalized(self):
         a=run_experiment(ROWS,models=("mlp_classifier",),seed=5)
         b=run_experiment(ROWS,models=("mlp_classifier",),seed=5)
