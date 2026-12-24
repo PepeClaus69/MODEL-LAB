@@ -76,7 +76,7 @@ jobs:
           /tmp/model-lab-sdist-env/bin/model-lab run "${GITHUB_WORKSPACE}/data/demo.jsonl" --output /tmp/model-lab-sdist-report.json --registry /tmp/model-lab-sdist.sqlite3
           python -c 'import json; r=json.load(open("/tmp/model-lab-sdist-report.json")); assert len(r["results"]) == 3'
       - name: Store distribution artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: model-lab-distributions
           path: dist/*
