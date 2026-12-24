@@ -6,6 +6,9 @@ from .experiment import SUPPORTED_MODELS, run_experiment
 from .registry import ExperimentRegistry
 from .suite import run_suite
 from .tuning import tune_and_evaluate
+from .artifacts import save_artifact,predict_texts
+from .features import TfidfVectorizer
+from .models import build_model
 
 def build_parser():
     parser=argparse.ArgumentParser(prog="model-lab",description="Run reproducible local model research experiments.")
@@ -24,6 +27,17 @@ def build_parser():
         else:
             p.add_argument("--seeds",nargs="+",type=int,default=[11,17,23,31,47])
             p.add_argument("--bootstrap-samples",type=int,default=4000)
+    train=sub.add_parser("train",help="Fit one model on all supplied training data and save a portable artifact")
+    train.add_argument("dataset",type=Path)
+    train.add_argument("--model",choices=SUPPORTED_MODELS,default="mlp_classifier")
+    train.add_argument("--text-field",default="text")
+    train.add_argument("--label-field",default="label")
+    train.add_argument("--seed",type=int,default=17)
+    train.add_argument("--artifact",type=Path,default=Path("model-lab-model.json"))
+    predict=sub.add_parser("predict",help="Run local inference from a saved MODEL-LAB artifact")
+    predict.add_argument("artifact",type=Path)
+    predict.add_argument("input",type=Path,help="UTF-8 text file, one example per line")
+    predict.add_argument("--output",type=Path,default=Path("predictions.json"))
     tune=sub.add_parser("tune",help="Select parameters on validation data and evaluate once on a held-out test set")
     tune.add_argument("dataset",type=Path)
     tune.add_argument("--model",choices=("logistic_regression","mlp_classifier"),default="logistic_regression")
@@ -47,6 +61,21 @@ def main(argv=None):
     args=build_parser().parse_args(argv)
     try:
         registry=ExperimentRegistry(args.registry) if args.command in ("run","suite","tune","history","show") else None
+        if args.command=="train":
+            rows=load_jsonl(args.dataset,args.text_field,args.label_field)
+            vectorizer=TfidfVectorizer().fit(r["text"] for r in rows)
+            model=build_model(args.model,seed=args.seed).fit(vectorizer.transform(r["text"] for r in rows),[r["label"] for r in rows])
+            save_artifact(args.artifact,args.model,vectorizer,model)
+            print(f"Trained {args.model} on {len(rows)} rows; artifact: {args.artifact}")
+            return 0
+        if args.command=="predict":
+            texts=[line.strip() for line in args.input.read_text(encoding="utf-8").splitlines() if line.strip()]
+            if not texts: raise ValueError("Prediction input contains no non-empty lines")
+            predictions=predict_texts(args.artifact,texts)
+            args.output.parent.mkdir(parents=True,exist_ok=True)
+            args.output.write_text(json.dumps(predictions,indent=2,sort_keys=True)+"\\n",encoding="utf-8")
+            print(f"Predicted {len(predictions)} rows; output: {args.output}")
+            return 0
         if args.command=="history":
             print(json.dumps(registry.list(args.limit,args.dataset_sha256),indent=2))
             return 0
