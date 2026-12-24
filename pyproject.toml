@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pepeclaus-model-lab"
-version = "0.1.0"
-description = "A reproducible, local-first workbench for controlled model experiments."
+version = "0.2.0"
+description = "A reproducible, local-first research workbench for model experiments."
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}

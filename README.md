@@ -1,23 +1,18 @@
 # MODEL-LAB by PepeClaus
 
-**A reproducible, local-first workbench for controlled model experiments.**
+**An open, local-first workbench for reproducible model research.**
 
-Compare transparent baseline models on your own text-classification datasets, inspect evaluation metrics, and preserve experiment metadata to reproduce a run.
+MODEL-LAB now supports repeated seeded experiments, statistical summaries, calibration diagnostics, and a persistent local experiment registry. It runs without hosted AI accounts, API keys, telemetry, model downloads, or third-party runtime dependencies.
 
-No hosted AI account. No API key. No telemetry. No model downloads. No third-party runtime dependencies.
+## Current capabilities
+- Deterministic stratified splits and SHA-256 dataset provenance.
+- Training-only TF-IDF features; Naive Bayes and logistic-regression baselines.
+- Accuracy, macro-F1, log loss, Brier score, expected calibration error (ECE), Matthews correlation, per-class metrics, confusion matrices and calibration bins.
+- Multi-seed experiment suites with mean, standard deviation and deterministic percentile-bootstrap intervals.
+- Transactional SQLite experiment registry with immutable content-addressed run IDs.
+- CLI, bundled dataset, unit tests and CI across Python 3.10–3.13.
 
-## What works today
-- Deterministic stratified train/test splits with configurable seeds.
-- Dataset validation and canonical SHA-256 fingerprints.
-- Training-only unigram/bigram TF-IDF feature extraction.
-- Two baselines: Multinomial Naive Bayes and multiclass logistic regression.
-- Accuracy, macro-F1, log loss, per-class metrics, and confusion matrices.
-- Machine-readable JSON experiment reports with configuration and environment metadata.
-- CLI, bundled demo dataset, tests, and CI across Python 3.10–3.13.
-
-## Quick start
-Requires Python 3.10 or newer.
-
+## Install and run
 ```bash
 git clone https://github.com/PepeClaus69/MODEL-LAB.git
 cd MODEL-LAB
@@ -25,46 +20,22 @@ python -m pip install -e .
 model-lab run data/demo.jsonl --output report.json
 ```
 
-## Use your own data
-Create a UTF-8 JSONL file, one object per line:
+Use JSONL with text and label fields. See [Reproducibility](docs/REPRODUCIBILITY.md).
 
-```json
-{"text":"The product is clear and helpful","label":"positive"}
-{"text":"The workflow is confusing and slow","label":"negative"}
-```
+## Research roadmap
+1. **v0.2 — Experimental rigor:** multi-seed suites, uncertainty summaries, calibration metrics and local registry.
+2. **v0.3 — Neural training:** small neural architectures, explicit resource budgets, deterministic training loops, checkpoint integrity and gradient tests.
+3. **v0.4 — Model observability:** calibration analysis, error slices, feature attribution, model cards and drift reports.
+4. **v0.5 — Benchmark studio:** dataset suites, controlled ablations, paired comparisons and signed result bundles.
+5. **v0.6+ — Extensible compute:** optional tensor/GPU backends, architecture experiments and independent replication.
 
-Run:
+Roadmap items are targets, not shipped features.
 
-```bash
-model-lab run dataset.jsonl --text-field text --label-field label --seed 17 --test-fraction 0.25 --output report.json
-```
+## Statistical interpretation
+Bootstrap intervals currently resample seed-level scores. They describe variability across the selected seeds on this dataset; they are not population confidence intervals and cannot replace an untouched external test set. Repeated model selection against one benchmark can overfit the benchmark.
 
-At least six examples and two labels are required, with at least two examples per label. The split is stratified. Vocabulary and IDF are fitted on training data only to avoid test-set leakage.
+## Scope
+MODEL-LAB is a reproducible research workbench, not a foundation model, and does not claim state-of-the-art performance. The bundled corpus is a smoke-test fixture, not a scientific benchmark. No network activity or telemetry is built in.
 
-## Models
-
-| Model | Description |
-|---|---|
-| `multinomial_nb` | Smoothed probabilistic Naive Bayes baseline |
-| `logistic_regression` | Multiclass softmax regression with seeded SGD and L2 regularization |
-
-## Roadmap
-1. **v0.1 — Reproducible baseline lab:** provenance, deterministic splits, transparent models, metrics, CLI, tests.
-2. **v0.2 — Experiment registry:** run history, configuration diffs, multi-seed aggregates, confidence intervals.
-3. **v0.3 — Neural research track:** small trainable neural architectures with explicit resource budgets and reproducible loops.
-4. **v0.4 — Model inspection:** calibration, error slices, feature attribution, model cards.
-5. **v0.5 — Benchmark studio:** dataset suites, controlled ablations, leaderboards, reproducible result bundles.
-6. **Later — Open architecture research:** modular sequence models and optional acceleration backends, gated by tests and published evaluations.
-
-Roadmap items are targets, not completed features.
-
-See [Reproducibility](docs/REPRODUCIBILITY.md), [Architecture](docs/ARCHITECTURE.md), and [Contributing](CONTRIBUTING.md).
-
-## Principles
-Local-first and inspectable. Reproducibility over leaderboard theatre. No hidden network calls or telemetry. No paywall or token requirement to use or contribute.
-
-## Scope and limitations
-This release is a compact classification research workbench. It is not a foundation model, general-purpose training platform, or evidence of state-of-the-art capability. The demo corpus is small and illustrative only.
-
-## License
-MIT. See [LICENSE](LICENSE).
+## Contributing
+See [CONTRIBUTING.md](CONTRIBUTING.md). Contributions must include tests and reproducibility notes. MIT licensed.
