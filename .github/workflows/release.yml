@@ -28,7 +28,7 @@ jobs:
           model-lab suite data/demo.jsonl --seeds 11 17 23 --bootstrap-samples 300 --output /tmp/release-suite.json --registry /tmp/release-registry.sqlite3
           model-lab tune data/demo.jsonl --model logistic_regression --output /tmp/release-tuning.json --registry /tmp/release-registry.sqlite3
           model-lab train data/demo.jsonl --model mlp_classifier --artifact /tmp/release-model.json
-          printf "bright cheerful sunshine\\nterrible gloomy sadness\\n" > /tmp/release-input.txt
+          printf "bright cheerful sunshine\nterrible gloomy sadness\n" > /tmp/release-input.txt
           model-lab predict /tmp/release-model.json /tmp/release-input.txt --output /tmp/release-predictions.json
           python -c 'import json; assert len(json.load(open("/tmp/release-predictions.json"))) == 2'
       - name: Build and validate distributions
