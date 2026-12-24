@@ -7,6 +7,9 @@ from model_lab.suite import run_suite
 from model_lab.neural import MLPClassifier
 from model_lab.experiment import run_experiment
 from model_lab.tuning import tune_and_evaluate
+from model_lab.diagnostics import analyze_predictions, explain_linear_prediction
+from model_lab.features import TfidfVectorizer
+from model_lab.models import LogisticRegression
 
 ROWS=[
 {"text":"bright sunny happy day","label":"positive"},{"text":"wonderful joyful bright","label":"positive"},{"text":"excellent happy sunshine","label":"positive"},{"text":"great lovely cheerful","label":"positive"},
@@ -28,6 +31,17 @@ class SuiteTests(unittest.TestCase):
         self.assertFalse(report["methodology"]["test_set_used_for_selection"])
         self.assertEqual(report["selected_candidate"],0 if report["selected_candidate"]==0 else 1)
         self.assertIn("macro_f1",report["final_test"]["metrics"])
+    def test_diagnostics_and_linear_explanations(self):
+        texts=[r["text"] for r in ROWS]; labels=[r["label"] for r in ROWS]
+        vectorizer=TfidfVectorizer().fit(texts); vectors=vectorizer.transform(texts)
+        model=LogisticRegression(epochs=20).fit(vectors,labels); probabilities=model.predict_proba(vectors)
+        report=analyze_predictions(texts,labels,probabilities)
+        self.assertEqual(report["examples"],len(ROWS)); self.assertIn("short",report["length_slices"])
+        explanation=explain_linear_prediction(model,vectors[0],vectorizer.vocabulary)
+        self.assertIn("supporting_features",explanation); self.assertIn("opposing_features",explanation)
+    def test_experiment_includes_diagnostics(self):
+        report=run_experiment(ROWS,models=("logistic_regression",),seed=4)
+        self.assertIn("diagnostics",report); self.assertIn("feature_explanations",report["diagnostics"]["logistic_regression"])
     def test_neural_model_is_reproducible_and_normalized(self):
         a=run_experiment(ROWS,models=("mlp_classifier",),seed=5)
         b=run_experiment(ROWS,models=("mlp_classifier",),seed=5)
