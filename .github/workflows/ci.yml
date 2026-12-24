@@ -34,7 +34,7 @@ jobs:
         run: model-lab tune data/demo.jsonl --model logistic_regression --output tuning-report.json --registry /tmp/model-lab-ci.sqlite3
       - name: Validate reports and registry
         run: |
-          python -c "import json; r=json.load(open('demo-report.json')); assert set(r['results']) == {'multinomial_nb','logistic_regression','mlp_classifier'}; assert len(r['experiment']['dataset_sha256']) == 64"
+          python -c "import json; r=json.load(open('demo-report.json')); assert set(r['results']) == {'multinomial_nb','logistic_regression','mlp_classifier'}; assert len(r['experiment']['dataset_sha256']) == 64; assert 'diagnostics' in r; assert 'length_slices' in r['diagnostics']['logistic_regression']"
           python -c "import json; r=json.load(open('suite-report.json')); assert len(r['runs']) == 3; assert 'mlp_classifier' in r['aggregate']; assert 'ece' in r['aggregate']['mlp_classifier']"
           python -c "import json; r=json.load(open('tuning-report.json')); assert r['methodology']['test_set_used_for_selection'] is False; assert 'metrics' in r['final_test']"
           model-lab history --registry /tmp/model-lab-ci.sqlite3 --limit 5
