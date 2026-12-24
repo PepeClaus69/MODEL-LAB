@@ -73,7 +73,7 @@ def main(argv=None):
             if not texts: raise ValueError("Prediction input contains no non-empty lines")
             predictions=predict_texts(args.artifact,texts)
             args.output.parent.mkdir(parents=True,exist_ok=True)
-            args.output.write_text(json.dumps(predictions,indent=2,sort_keys=True)+"\\n",encoding="utf-8")
+            args.output.write_text(json.dumps(predictions,indent=2,sort_keys=True)+"\n",encoding="utf-8")
             print(f"Predicted {len(predictions)} rows; output: {args.output}")
             return 0
         if args.command=="history":
