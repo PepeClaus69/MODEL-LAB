@@ -1,18 +1,31 @@
-# Reproducibility
+# Reproducibility and statistical interpretation
 
-MODEL-LAB records dataset SHA-256, seed, split sizes, test fraction, vocabulary size, model identifiers, package version, and Python version in each report.
+Every run records the dataset SHA-256, seed, split fraction, train/test sizes, vocabulary size, model identifiers, package version and Python version.
 
-## Repeat an experiment
-1. Keep the exact JSONL dataset bytes and field mapping.
-2. Use the same MODEL-LAB version, model selection, seed, and test fraction.
-3. Compare the report fingerprint and metrics.
+## Multi-seed suite
 
-The split and model training are deterministic for fixed input and seed. The report timestamp and Python version are metadata and may differ.
+Run at least two distinct seeds. MODEL-LAB reports per-seed results and aggregate mean, standard deviation and deterministic percentile-bootstrap intervals. The bootstrap resamples seed-level scores; it measures sensitivity to the chosen split seeds on this dataset. It is not a population-level confidence interval and does not establish generalization.
 
-## Dataset hygiene
-- Keep one JSON object per line with non-empty text and a scalar label.
-- Do not include secrets, private user data, or data you lack permission to use.
-- Inspect class balance and duplicates before interpreting metrics.
-- Keep held-out test data untouched during model selection.
+```bash
+model-lab suite dataset.jsonl --seeds 11 17 23 31 47 --output suite.json
+```
 
-The bundled demo corpus is illustrative, not a real-world generalization estimate. Compare multiple seeds and independent datasets before drawing conclusions.
+## Experiment registry
+
+Runs are stored locally in SQLite using immutable SHA-256 content identifiers.
+
+```bash
+model-lab history --limit 20
+model-lab show RUN_ID
+```
+
+The registry defaults to `~/.model-lab/experiments.sqlite3`. Pass `--registry PATH` to choose another location. The registry is local and is not synchronized or transmitted.
+
+## Avoiding benchmark leakage
+
+- Fit all preprocessing on training data only.
+- Keep a final external test set untouched until model selection is complete.
+- Do not repeatedly tune against the same public benchmark.
+- Report dataset provenance, class balance, seeds and all attempted configurations.
+- Use multiple independent datasets before making broad claims.
+- The bundled demo corpus is only a CI smoke test.
