@@ -1,5 +1,6 @@
 import argparse
 import json
+from . import __version__
 from pathlib import Path
 from .data import load_jsonl
 from .experiment import SUPPORTED_MODELS, run_experiment
@@ -12,6 +13,7 @@ from .models import build_model
 
 def build_parser():
     parser=argparse.ArgumentParser(prog="model-lab",description="Run reproducible local model research experiments.")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub=parser.add_subparsers(dest="command",required=True)
     for command in ("run","suite"):
         p=sub.add_parser(command,help="Run one split" if command=="run" else "Run repeated seeded experiments")
