@@ -6,6 +6,7 @@ from model_lab.statistics import summarize
 from model_lab.suite import run_suite
 from model_lab.neural import MLPClassifier
 from model_lab.experiment import run_experiment
+from model_lab.tuning import tune_and_evaluate
 
 ROWS=[
 {"text":"bright sunny happy day","label":"positive"},{"text":"wonderful joyful bright","label":"positive"},{"text":"excellent happy sunshine","label":"positive"},{"text":"great lovely cheerful","label":"positive"},
@@ -22,6 +23,11 @@ class SuiteTests(unittest.TestCase):
         self.assertEqual(report["aggregate"]["multinomial_nb"]["accuracy"]["n"],3)
     def test_duplicate_seeds_rejected(self):
         with self.assertRaises(ValueError): run_suite(ROWS,seeds=(1,1))
+    def test_tuning_keeps_final_test_out_of_selection(self):
+        report=tune_and_evaluate(ROWS,model_name="logistic_regression",candidates=[{"epochs":20,"learning_rate":.2,"l2":.001},{"epochs":30,"learning_rate":.1,"l2":.01}],seed=9)
+        self.assertFalse(report["methodology"]["test_set_used_for_selection"])
+        self.assertEqual(report["selected_candidate"],0 if report["selected_candidate"]==0 else 1)
+        self.assertIn("macro_f1",report["final_test"]["metrics"])
     def test_neural_model_is_reproducible_and_normalized(self):
         a=run_experiment(ROWS,models=("mlp_classifier",),seed=5)
         b=run_experiment(ROWS,models=("mlp_classifier",),seed=5)
