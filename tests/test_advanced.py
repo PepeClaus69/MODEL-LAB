@@ -1,0 +1,32 @@
+import tempfile
+import unittest
+from pathlib import Path
+from model_lab.registry import ExperimentRegistry
+from model_lab.statistics import summarize
+from model_lab.suite import run_suite
+
+ROWS=[
+{"text":"bright sunny happy day","label":"positive"},{"text":"wonderful joyful bright","label":"positive"},{"text":"excellent happy sunshine","label":"positive"},{"text":"great lovely cheerful","label":"positive"},
+{"text":"awful dark miserable","label":"negative"},{"text":"terrible sad gloomy","label":"negative"},{"text":"horrible unhappy bleak","label":"negative"},{"text":"bad dreadful sorrow","label":"negative"}]
+class StatisticsTests(unittest.TestCase):
+    def test_bootstrap_reproducible(self):
+        self.assertEqual(summarize([.7,.8,.9,.8],bootstrap_samples=500),summarize([.7,.8,.9,.8],bootstrap_samples=500))
+    def test_empty_rejected(self):
+        with self.assertRaises(ValueError): summarize([])
+class SuiteTests(unittest.TestCase):
+    def test_multi_seed(self):
+        report=run_suite(ROWS,seeds=(3,7,11),bootstrap_samples=500)
+        self.assertEqual(len(report["runs"]),3)
+        self.assertEqual(report["aggregate"]["multinomial_nb"]["accuracy"]["n"],3)
+    def test_duplicate_seeds_rejected(self):
+        with self.assertRaises(ValueError): run_suite(ROWS,seeds=(1,1))
+class RegistryTests(unittest.TestCase):
+    def test_round_trip_and_deduplication(self):
+        with tempfile.TemporaryDirectory() as d:
+            reg=ExperimentRegistry(Path(d)/"runs.sqlite3")
+            report={"dataset_sha256":"abc","metric":.9}
+            run_id=reg.save(report)
+            self.assertEqual(reg.save(report),run_id)
+            self.assertEqual(reg.get(run_id),report)
+            self.assertEqual(len(reg.list()),1)
+if __name__=="__main__": unittest.main()
