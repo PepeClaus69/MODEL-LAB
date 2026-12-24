@@ -82,6 +82,8 @@ def save_artifact(path, model_name, vectorizer, model):
             json.dump(payload, handle, sort_keys=True, separators=(",", ":"), allow_nan=False)
             handle.write("\n")
             handle.flush()
+            if handle.tell() > MAX_ARTIFACT_BYTES:
+                raise ValueError(f"Artifact exceeds the {MAX_ARTIFACT_BYTES}-byte safety limit")
             os.fsync(handle.fileno())
         os.replace(tmp, path)
     except Exception:
