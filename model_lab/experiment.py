@@ -1,26 +1,23 @@
 import platform
-from datetime import datetime, timezone
+from datetime import datetime,timezone
 from . import __version__
-from .data import fingerprint, stratified_split, validate_rows
+from .data import fingerprint,stratified_split,validate_rows
 from .features import TfidfVectorizer
 from .metrics import evaluate
 from .models import build_model
 
-SUPPORTED_MODELS=("multinomial_nb","logistic_regression")
-
-def run_experiment(rows,models=SUPPORTED_MODELS,seed:int=17,test_fraction:float=0.25):
-    validate_rows(rows)
+SUPPORTED_MODELS=("multinomial_nb","logistic_regression","mlp_classifier")
+def run_experiment(rows,models=SUPPORTED_MODELS,seed=17,test_fraction=.25):
+    validate_rows(rows); models=tuple(models)
     unknown=set(models)-set(SUPPORTED_MODELS)
     if unknown: raise ValueError(f"Unsupported model(s): {sorted(unknown)}")
-    if not models: raise ValueError("Select at least one model")
+    if not models or len(set(models))!=len(models): raise ValueError("Select one or more unique models")
     train,test=stratified_split(rows,test_fraction=test_fraction,seed=seed)
-    vectorizer=TfidfVectorizer().fit(row["text"] for row in train)
-    train_vectors=vectorizer.transform(row["text"] for row in train)
-    test_vectors=vectorizer.transform(row["text"] for row in test)
-    train_labels=[row["label"] for row in train]
-    test_labels=[row["label"] for row in test]
+    vectorizer=TfidfVectorizer().fit(r["text"] for r in train)
+    train_vectors=vectorizer.transform(r["text"] for r in train); test_vectors=vectorizer.transform(r["text"] for r in test)
+    train_labels=[r["label"] for r in train]; test_labels=[r["label"] for r in test]
     results={}
     for name in models:
         model=build_model(name,seed=seed).fit(train_vectors,train_labels)
         results[name]=evaluate(test_labels,model.predict_proba(test_vectors))
-    return {"schema_version":"1.1","experiment":{"created_at":datetime.now(timezone.utc).isoformat(),"model_lab_version":__version__,"seed":seed,"test_fraction":test_fraction,"dataset_rows":len(rows),"dataset_sha256":fingerprint(rows),"train_rows":len(train),"test_rows":len(test),"vocabulary_size":len(vectorizer.vocabulary),"python_version":platform.python_version(),"models":list(models)},"results":results,"disclaimer":"Metrics from small datasets are diagnostic, not evidence of general capability or production readiness."}
+    return {"schema_version":"1.2","experiment":{"created_at":datetime.now(timezone.utc).isoformat(),"model_lab_version":__version__,"seed":seed,"test_fraction":test_fraction,"dataset_rows":len(rows),"dataset_sha256":fingerprint(rows),"train_rows":len(train),"test_rows":len(test),"vocabulary_size":len(vectorizer.vocabulary),"python_version":platform.python_version(),"models":list(models)},"results":results,"disclaimer":"The bundled corpus is a smoke test. Metrics do not establish state-of-the-art performance or broad generalization."}
