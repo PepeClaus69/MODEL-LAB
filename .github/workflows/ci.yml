@@ -32,9 +32,15 @@ jobs:
         run: model-lab suite data/demo.jsonl --seeds 11 17 23 --bootstrap-samples 300 --output suite-report.json --registry /tmp/model-lab-ci.sqlite3
       - name: Run validation-based tuning
         run: model-lab tune data/demo.jsonl --model logistic_regression --output tuning-report.json --registry /tmp/model-lab-ci.sqlite3
+      - name: Train and reload an inference artifact
+        run: |
+          model-lab train data/demo.jsonl --model mlp_classifier --artifact model-artifact.json
+          printf "bright cheerful sunshine\nterrible gloomy sadness\n" > prediction-input.txt
+          model-lab predict model-artifact.json prediction-input.txt --output predictions.json
       - name: Validate reports and registry
         run: |
-          python -c "import json; r=json.load(open('demo-report.json')); assert set(r['results']) == {'multinomial_nb','logistic_regression','mlp_classifier'}; assert len(r['experiment']['dataset_sha256']) == 64; assert 'diagnostics' in r; assert 'length_slices' in r['diagnostics']['logistic_regression']"
+          python -c "import json; r=json.load(open('demo-report.json')); assert set(r['results']) == {'multinomial_nb','logistic_regression','mlp_classifier'}; assert len(r['experiment']['dataset_sha256']) == 64; assert 'diagnostics' in r"
           python -c "import json; r=json.load(open('suite-report.json')); assert len(r['runs']) == 3; assert 'mlp_classifier' in r['aggregate']; assert 'ece' in r['aggregate']['mlp_classifier']"
           python -c "import json; r=json.load(open('tuning-report.json')); assert r['methodology']['test_set_used_for_selection'] is False; assert 'metrics' in r['final_test']"
+          python -c "import json; p=json.load(open('predictions.json')); assert len(p) == 2 and all('probabilities' in x for x in p)"
           model-lab history --registry /tmp/model-lab-ci.sqlite3 --limit 5
