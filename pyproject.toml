@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pepeclaus-model-lab"
+version = "0.1.0"
+description = "A reproducible, local-first workbench for controlled model experiments."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "PepeClaus"}]
+dependencies = []
+
+[project.scripts]
+model-lab = "model_lab.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["model_lab*"]
