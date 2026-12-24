@@ -5,6 +5,7 @@ from .data import load_jsonl
 from .experiment import SUPPORTED_MODELS, run_experiment
 from .registry import ExperimentRegistry
 from .suite import run_suite
+from .tuning import tune_and_evaluate
 
 def build_parser():
     parser=argparse.ArgumentParser(prog="model-lab",description="Run reproducible local model research experiments.")
@@ -23,6 +24,14 @@ def build_parser():
         else:
             p.add_argument("--seeds",nargs="+",type=int,default=[11,17,23,31,47])
             p.add_argument("--bootstrap-samples",type=int,default=4000)
+    tune=sub.add_parser("tune",help="Select parameters on validation data and evaluate once on a held-out test set")
+    tune.add_argument("dataset",type=Path)
+    tune.add_argument("--model",choices=("logistic_regression","mlp_classifier"),default="logistic_regression")
+    tune.add_argument("--seed",type=int,default=17)
+    tune.add_argument("--test-fraction",type=float,default=0.25)
+    tune.add_argument("--validation-fraction",type=float,default=0.25)
+    tune.add_argument("--output",type=Path,default=Path("model-lab-tuning.json"))
+    tune.add_argument("--registry",type=Path,default=Path("~/.model-lab/experiments.sqlite3"))
     history=sub.add_parser("history",help="List locally registered experiments")
     history.add_argument("--registry",type=Path,default=Path("~/.model-lab/experiments.sqlite3"))
     history.add_argument("--limit",type=int,default=20)
@@ -35,7 +44,7 @@ def build_parser():
 def main(argv=None):
     args=build_parser().parse_args(argv)
     try:
-        registry=ExperimentRegistry(args.registry) if args.command in ("run","suite","history","show") else None
+        registry=ExperimentRegistry(args.registry) if args.command in ("run","suite","tune","history","show") else None
         if args.command=="history":
             print(json.dumps(registry.list(args.limit,args.dataset_sha256),indent=2))
             return 0
@@ -47,7 +56,12 @@ def main(argv=None):
             print(json.dumps(report,indent=2,sort_keys=True))
             return 0
         rows=load_jsonl(args.dataset,args.text_field,args.label_field)
-        if args.command=="run":
+        if args.command=="tune":
+            report=tune_and_evaluate(rows,model_name=args.model,seed=args.seed,test_fraction=args.test_fraction,validation_fraction=args.validation_fraction)
+            run_id=registry.save(report)
+            report["registry_run_id"]=run_id
+            print(f"Selected parameters: {report['selected_parameters']}")
+        elif args.command=="run":
             report=run_experiment(rows,tuple(args.models),args.seed,args.test_fraction)
             run_id=registry.save(report)
             report["registry_run_id"]=run_id
@@ -59,7 +73,10 @@ def main(argv=None):
             print(f"Seeds: {', '.join(map(str,args.seeds))}")
         args.output.parent.mkdir(parents=True,exist_ok=True)
         args.output.write_text(json.dumps(report,indent=2,sort_keys=True)+"\n",encoding="utf-8")
-        if args.command=="run":
+        if args.command=="tune":
+            metrics=report["final_test"]["metrics"]
+            print(f"Final held-out accuracy={metrics['accuracy']:.3f} macro-F1={metrics['macro_f1']:.3f}")
+        elif args.command=="run":
             print(f"Dataset SHA-256: {report['experiment']['dataset_sha256']}")
             for name,m in report["results"].items():
                 print(f"{name}: accuracy={m['accuracy']:.3f} macro_f1={m['macro_f1']:.3f} ECE={m['ece']:.3f}")
