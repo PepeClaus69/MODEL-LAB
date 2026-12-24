@@ -64,6 +64,7 @@ jobs:
           python -m venv /tmp/model-lab-wheel-env
           /tmp/model-lab-wheel-env/bin/python -m pip install --no-deps dist/*.whl
           cd /tmp
+          /tmp/model-lab-wheel-env/bin/model-lab --version
           /tmp/model-lab-wheel-env/bin/model-lab --help
           /tmp/model-lab-wheel-env/bin/model-lab run "${GITHUB_WORKSPACE}/data/demo.jsonl" --output /tmp/model-lab-wheel-report.json --registry /tmp/model-lab-wheel.sqlite3
           python -c 'import json; r=json.load(open("/tmp/model-lab-wheel-report.json")); assert len(r["results"]) == 3'
@@ -72,6 +73,7 @@ jobs:
           python -m venv /tmp/model-lab-sdist-env
           /tmp/model-lab-sdist-env/bin/python -m pip install --no-deps dist/*.tar.gz
           cd /tmp
+          /tmp/model-lab-sdist-env/bin/model-lab --version
           /tmp/model-lab-sdist-env/bin/model-lab --help
           /tmp/model-lab-sdist-env/bin/model-lab run "${GITHUB_WORKSPACE}/data/demo.jsonl" --output /tmp/model-lab-sdist-report.json --registry /tmp/model-lab-sdist.sqlite3
           python -c 'import json; r=json.load(open("/tmp/model-lab-sdist-report.json")); assert len(r["results"]) == 3'
