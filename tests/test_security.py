@@ -65,7 +65,7 @@ class ArtifactSecurityTests(unittest.TestCase):
         payload = self._payload()
         payload["estimator"]["state"]["weights"]["positive"]["999999"] = 1.0
         self._write(payload)
-        with self.assertRaisesRegex(ValueError, "out-of-range"):
+        with self.assertRaisesRegex(ValueError, "out-of-range|exceeds the vocabulary size"):
             load_artifact(self.path)
 
     def test_inconsistent_class_state_rejected(self):
@@ -77,7 +77,7 @@ class ArtifactSecurityTests(unittest.TestCase):
 
     def test_oversized_artifact_rejected(self):
         self.path.write_bytes(b" " * (50 * 1024 * 1024 + 1))
-        with self.assertRaisesRegex(ValueError, "safety"):
+        with self.assertRaisesRegex(ValueError, "between 1 byte"):
             load_artifact(self.path)
 
 
