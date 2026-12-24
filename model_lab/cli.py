@@ -27,6 +27,8 @@ def build_parser():
     tune=sub.add_parser("tune",help="Select parameters on validation data and evaluate once on a held-out test set")
     tune.add_argument("dataset",type=Path)
     tune.add_argument("--model",choices=("logistic_regression","mlp_classifier"),default="logistic_regression")
+    tune.add_argument("--text-field",default="text")
+    tune.add_argument("--label-field",default="label")
     tune.add_argument("--seed",type=int,default=17)
     tune.add_argument("--test-fraction",type=float,default=0.25)
     tune.add_argument("--validation-fraction",type=float,default=0.25)
