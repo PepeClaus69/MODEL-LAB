@@ -11,6 +11,25 @@ requires-python = ">=3.10"
 license = "MIT"
 authors = [{name = "PepeClaus"}]
 dependencies = []
+keywords = ["machine-learning", "reproducible-research", "text-classification", "local-first", "model-evaluation"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Homepage = "https://github.com/PepeClaus69/MODEL-LAB"
+Repository = "https://github.com/PepeClaus69/MODEL-LAB"
+Issues = "https://github.com/PepeClaus69/MODEL-LAB/issues"
+Changelog = "https://github.com/PepeClaus69/MODEL-LAB/blob/main/CHANGELOG.md"
 
 [project.scripts]
 model-lab = "model_lab.cli:main"
