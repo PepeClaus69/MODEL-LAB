@@ -1,23 +1,21 @@
 # MODEL-LAB by PepeClaus
 
-**A reproducible, local-first workbench for controlled model experiments.**
+**An open, local-first research workbench for reproducible machine-learning experiments.**
 
-Compare transparent baseline models on your own text-classification datasets, inspect evaluation metrics, and preserve experiment metadata to reproduce a run.
+Train and compare transparent classical baselines and a small neural classifier on your own text datasets. Run repeated-seed studies, inspect calibration and error metrics, and keep experiment history locally.
 
-No hosted AI account. No API key. No telemetry. No model downloads. No third-party runtime dependencies.
+No hosted AI account, API key, telemetry, model downloads, or third-party runtime dependency.
 
-## What works today
-- Deterministic stratified train/test splits with configurable seeds.
-- Dataset validation and canonical SHA-256 fingerprints.
-- Training-only unigram/bigram TF-IDF feature extraction.
-- Two baselines: Multinomial Naive Bayes and multiclass logistic regression.
-- Accuracy, macro-F1, log loss, per-class metrics, and confusion matrices.
-- Machine-readable JSON experiment reports with configuration and environment metadata.
-- CLI, bundled demo dataset, tests, and CI across Python 3.10–3.13.
+## Working capabilities
+- Deterministic stratified splits and SHA-256 dataset provenance.
+- Training-only unigram/bigram TF-IDF preprocessing.
+- Multinomial Naive Bayes, multiclass logistic regression, and a one-hidden-layer ReLU MLP trained with mini-batch Adam.
+- Accuracy, macro-F1, log loss, Brier score, expected calibration error, Matthews correlation, per-class metrics and confusion matrices.
+- Multi-seed experiment suites with mean, standard deviation and deterministic bootstrap intervals.
+- Local SQLite experiment registry with history and run retrieval.
+- JSON reports, CLI, automated tests and CI across Python 3.10–3.13.
 
-## Quick start
-Requires Python 3.10 or newer.
-
+## Install and run
 ```bash
 git clone https://github.com/PepeClaus69/MODEL-LAB.git
 cd MODEL-LAB
@@ -25,46 +23,36 @@ python -m pip install -e .
 model-lab run data/demo.jsonl --output report.json
 ```
 
-## Use your own data
-Create a UTF-8 JSONL file, one object per line:
-
-```json
-{"text":"The product is clear and helpful","label":"positive"}
-{"text":"The workflow is confusing and slow","label":"negative"}
-```
-
-Run:
-
+Run a multi-seed comparison:
 ```bash
-model-lab run dataset.jsonl --text-field text --label-field label --seed 17 --test-fraction 0.25 --output report.json
+model-lab suite data/demo.jsonl --seeds 11 17 23 31 47 --output suite.json
 ```
 
-At least six examples and two labels are required, with at least two examples per label. The split is stratified. Vocabulary and IDF are fitted on training data only to avoid test-set leakage.
+Inspect local experiment history:
+```bash
+model-lab history --limit 20
+model-lab show RUN_ID
+```
 
-## Models
+Use UTF-8 JSONL with one object per line containing `text` and `label`. See [Reproducibility](docs/REPRODUCIBILITY.md) and [Architecture](docs/ARCHITECTURE.md).
 
-| Model | Description |
-|---|---|
-| `multinomial_nb` | Smoothed probabilistic Naive Bayes baseline |
-| `logistic_regression` | Multiclass softmax regression with seeded SGD and L2 regularization |
+## Model identifiers
+- `multinomial_nb` — smoothed probabilistic baseline.
+- `logistic_regression` — multiclass softmax regression with seeded SGD and L2 regularization.
+- `mlp_classifier` — one-hidden-layer ReLU neural classifier with mini-batch Adam and deterministic initialization.
 
-## Roadmap
-1. **v0.1 — Reproducible baseline lab:** provenance, deterministic splits, transparent models, metrics, CLI, tests.
-2. **v0.2 — Experiment registry:** run history, configuration diffs, multi-seed aggregates, confidence intervals.
-3. **v0.3 — Neural research track:** small trainable neural architectures with explicit resource budgets and reproducible loops.
-4. **v0.4 — Model inspection:** calibration, error slices, feature attribution, model cards.
-5. **v0.5 — Benchmark studio:** dataset suites, controlled ablations, leaderboards, reproducible result bundles.
-6. **Later — Open architecture research:** modular sequence models and optional acceleration backends, gated by tests and published evaluations.
+Select models with `--models multinomial_nb logistic_regression mlp_classifier`.
 
-Roadmap items are targets, not completed features.
+## Next research tiers
+- Hyperparameter search with nested validation and untouched final test sets.
+- Error slicing, explainability and model cards.
+- Multi-dataset benchmark packs and controlled ablations.
+- Sequence-model research and optional optimized/GPU compute backends.
 
-See [Reproducibility](docs/REPRODUCIBILITY.md), [Architecture](docs/ARCHITECTURE.md), and [Contributing](CONTRIBUTING.md).
+These are planned extensions, not shipped capabilities.
+
+## Statistical and scientific limits
+Bootstrap intervals summarize variability across selected random seeds on the same dataset; they are not population confidence intervals. Repeated model selection can overfit a public benchmark. The bundled demo corpus is a CI smoke test, not a scientific benchmark. MODEL-LAB does not claim state-of-the-art performance or foundation-model capability.
 
 ## Principles
-Local-first and inspectable. Reproducibility over leaderboard theatre. No hidden network calls or telemetry. No paywall or token requirement to use or contribute.
-
-## Scope and limitations
-This release is a compact classification research workbench. It is not a foundation model, general-purpose training platform, or evidence of state-of-the-art capability. The demo corpus is small and illustrative only.
-
-## License
-MIT. See [LICENSE](LICENSE).
+Local-first, inspectable, reproducible. No token or paid AI service required to use or contribute. MIT licensed.
