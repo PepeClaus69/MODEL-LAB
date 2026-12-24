@@ -1,2 +1,2 @@
-"""MODEL-LAB: reproducible, local-first model experiments."""
-__version__ = "0.1.0"
+"""MODEL-LAB: reproducible, local-first model research."""
+__version__ = "0.2.0"
