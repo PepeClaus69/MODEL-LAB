@@ -8,7 +8,7 @@ from model_lab.artifacts import load_artifact, save_artifact
 from model_lab.data import load_jsonl
 from model_lab.features import TfidfVectorizer
 from model_lab.metrics import evaluate
-from model_lab.models import build_model
+from model_lab.models import build_model, LogisticRegression\nfrom model_lab.neural import MLPClassifier\nfrom model_lab.statistics import summarize
 
 ROWS = [
     {"text": "sunny bright happy", "label": "positive"},
