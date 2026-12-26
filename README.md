@@ -167,3 +167,14 @@ Please see [SECURITY.md](SECURITY.md) for responsible vulnerability reporting.
 ## License and citation
 
 Released under the [MIT License](LICENSE). Citation metadata is provided in [CITATION.cff](CITATION.cff).
+
+
+---
+
+## Historical account closeout
+
+**Status:** This repository is preserved as a historical source project. The PepeClaus identity was a secondary holiday-alt / holiday-gauntlet campaign identity and is retired as the active creator identity. The creator's primary public identity is [HuffmanMainNode](https://github.com/HuffmanMainNode). This fork is part of a documentation-only transition proposal; it is not a declaration that this repository has been transferred, renamed, archived, or placed under ongoing maintenance.
+
+Repository-specific state at closeout: this repository documents a local research workbench for classical text-classification baselines and a small trainable neural classifier, with reproducible evaluation and local artifacts. Its README explicitly excludes transformer/foundation-model claims and state-of-the-art performance claims. No specific published release is asserted by this closeout notice.
+
+The original PepeClaus roadmap was not fully published as planned. The current independent movement is [GateSmashers](https://github.com/HuffmanMainNode/GateSmashers); it is not represented as a direct code successor to this repository. No direct successor is designated for this repository by this notice. The original source repository remains at its existing URL unless its owner separately approves a transfer or rename. This README does not create a Git transport redirect.
