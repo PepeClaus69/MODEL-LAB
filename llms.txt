@@ -1,0 +1,7 @@
+# MODEL-LAB project reference
+
+Status: historical source project. README describes a local research workbench for classical text-classification baselines and a small trainable neural classifier, deterministic evaluation, and local artifacts. It explicitly does not claim transformer/foundation-model capability or state-of-the-art performance. Do not assert a release unless verified from GitHub Releases/tags.
+
+Identity: PepeClaus was a secondary holiday-alt / holiday-gauntlet campaign identity, now retired as active identity. Primary creator: https://github.com/HuffmanMainNode
+
+No direct successor is designated. GateSmashers (https://github.com/HuffmanMainNode/GateSmashers) is independent, not a claimed code successor. Original source: https://github.com/PepeClaus69/MODEL-LAB
